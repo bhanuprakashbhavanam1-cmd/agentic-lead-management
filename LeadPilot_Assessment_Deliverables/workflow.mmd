@@ -1,0 +1,27 @@
+flowchart TD
+    A[Instagram-style webhook] --> N[Channel adapter and normalization]
+    B[Website form webhook] --> N
+    N --> I[Webhook event idempotency check]
+    I -->|Replay| X[Return duplicate_ignored]
+    I -->|New event| D[Cross-channel duplicate lookup]
+    D --> C[Lead and conversation CRM records]
+    C --> Q[Qualification graph]
+    Q --> E[Extract structured fields]
+    E --> V{Schema valid?}
+    V -->|No| R[One repair attempt]
+    R -->|Still invalid| F[Conservative fallback + human review]
+    V -->|Yes| S[Combined deterministic and AI scoring]
+    S --> G{Guardrail / confidence review?}
+    G -->|Yes| H[Human review queue]
+    G -->|No| T{Lead category}
+    T -->|Hot| U[Consultation booking conversation]
+    T -->|Warm| W[Personalized follow-up]
+    T -->|Cold| L[Nurture / park]
+    U --> O[Outbox / delivery result]
+    W --> O
+    L --> O
+    O -->|Failure| ER[Retry / error handling]
+    O -->|Success| AU[Activity and audit trail]
+    H --> AU
+    ER --> AU
+    AU --> ST[Enforced status transitions]
