@@ -129,15 +129,15 @@ Requests pass sequentially through FastAPI middleware (`slowapi` rate limiter, C
 
 ```mermaid
 flowchart LR
-    Req["HTTP Request"] --> MW["Middleware Layer\n(CORS, slowapi, X-Correlation-ID, Security Headers)"]
-    MW --> Router["API v1 Router (/api/v1/*)\nPydantic Request Validation"]
-    Router --> Deps["Auth & RBAC Dependencies\n(get_current_user / require_roles)"]
-    Deps --> Service["Application Services\n(Lead, Qualification, Scoring, Routing,\nAppointment, GoogleCalendar, Approval)"]
-    Service --> Policy["Domain Policies\n(status_policy, scheduling_rules)"]
-    Service --> Agent["LangGraph Workflows\n(graph.py / scheduling_graph.py)"]
-    Service --> Adapter["Integration Adapters\n(Google Calendar, Email, Instagram, Website)"]
+    Req["HTTP Request"] --> MW["Middleware - CORS, slowapi, Correlation ID"]
+    MW --> Router["API v1 Router & Pydantic Validation"]
+    Router --> Deps["Auth & RBAC Dependencies"]
+    Deps --> Service["Application Services"]
+    Service --> Policy["Domain Policies - status_policy & scheduling_rules"]
+    Service --> Agent["LangGraph Workflows"]
+    Service --> Adapter["Integration Adapters - Calendar, Email, IG, Website"]
     Service --> Repo["Workspace-Scoped Repositories"]
-    Repo --> DB[("Supabase PostgreSQL\nvia SQLAlchemy Session")]
+    Repo --> DB[("Supabase PostgreSQL")]
 ```
 
 ---
@@ -340,18 +340,18 @@ Implemented in [`app/api/v1/webhooks.py`](app/api/v1/webhooks.py) and [`app/serv
 ### A. Qualification Graph (`app/agents/graph.py`)
 ```mermaid
 flowchart TD
-    START([START]) --> N1["normalize_input — Strip control chars, set prompt_version"]
-    N1 --> N2["extract_information — Gemini or OpenAI structured JSON"]
-    N2 --> N3["validate_output — Pydantic parse, max 1 repair, safe fallback"]
-    N3 --> N4["score_lead — Deterministic 70/30 blend and policy flags"]
-    N4 -->|human_review| N5[human_review_route]
-    N4 -->|hot| N6[hot_route]
-    N4 -->|warm| N7[warm_route]
-    N4 -->|cold| N8[cold_route]
-    N5 --> END([END])
-    N6 --> END
-    N7 --> END
-    N8 --> END
+    BEGIN([START]) --> N1["normalize_input - Strip control chars & set prompt_version"]
+    N1 --> N2["extract_information - Gemini or OpenAI structured JSON"]
+    N2 --> N3["validate_output - Pydantic parse, max 1 repair, fallback"]
+    N3 --> N4["score_lead - Deterministic 70/30 blend & policy flags"]
+    N4 -->|"human_review"| N5["human_review_route"]
+    N4 -->|"hot"| N6["hot_route"]
+    N4 -->|"warm"| N7["warm_route"]
+    N4 -->|"cold"| N8["cold_route"]
+    N5 --> DONE([END])
+    N6 --> DONE
+    N7 --> DONE
+    N8 --> DONE
 ```
 
 - **Repair & Safe Fallback ([`app/agents/nodes/qualify.py`](app/agents/nodes/qualify.py))**: If initial JSON fails `AIQualificationStructured.model_validate()`, performs at most `1` bounded repair call (`repairs < 1`). If repair fails or provider is unconfigured/unavailable, `build_safe_fallback_qualification()` returns `category="warm"`, `score=60`, `confidence=0.62`, and forces `human_review_required=True`.

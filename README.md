@@ -77,29 +77,29 @@ LeadPilot AI runs natively without Docker as a **Modular Monolith** backend pair
 
 ```mermaid
 flowchart LR
-    WebForm["Website Contact Form / Chat"] -->|POST X-Website-Secret| Webhooks["FastAPI Webhooks (/webhooks/*)"]
-    IG["Instagram Webhook"] -->|GET challenge / POST X-Hub-Signature-256| Webhooks
-    User["Sales / Admin User"] -->|HTTPS + JWT Bearer| Frontend["React 19 + Vite UI"]
-    Frontend -->|/api/v1/*| API["FastAPI Modular Monolith"]
+    WebForm["Website Contact Form & Chat"] -->|"POST with X-Website-Secret"| Webhooks["FastAPI Webhooks"]
+    IG["Instagram Webhook"] -->|"GET challenge & POST HMAC"| Webhooks
+    User["Sales or Admin User"] -->|"HTTPS with JWT Bearer"| Frontend["React 19 + Vite UI"]
+    Frontend -->|"REST JSON API v1"| API["FastAPI Modular Monolith"]
 
-    Webhooks --> Ingestion["IngestionService + Idempotency"]
-    API --> Auth["JWT Auth + RBAC + Rate Limiter"]
-    Auth --> Services["Application Services\n(Lead, Qualification, Scoring, Routing,\nConversation, Approval, Appointment)"]
+    Webhooks --> Ingestion["IngestionService & Idempotency"]
+    API --> Auth["JWT Auth, RBAC & Rate Limiter"]
+    Auth --> Services["Application Services"]
 
     Ingestion --> Services
     Services --> QualGraph["LangGraph: Qualification Pipeline"]
-    Services --> SchedGraph["LangGraph: Scheduling Pipeline\n(DatabaseCheckpointSaver)"]
+    Services --> SchedGraph["LangGraph: Scheduling Pipeline"]
 
-    QualGraph --> Gemini["LLM Provider\n(Gemini / OpenAI)"]
+    QualGraph --> Gemini["LLM Provider - Gemini or OpenAI"]
     SchedGraph --> Gemini
 
-    Services --> Approvals["Human Approval Gate\n(Approvals Table)"]
-    Approvals -->|Explicit Approve| Services
+    Services --> Approvals["Human Approval Gate"]
+    Approvals -->|"Explicit Approve"| Services
 
-    Services --> DB[("Supabase PostgreSQL\n20 Tables")]
-    Services --> GCal["Google Calendar API\n(OAuth, FreeBusy, Events + Meet)"]
-    Services --> Email["EmailAdapter\n(SMTP / Resend)"]
-    Services --> Outbox["Outbox / FollowUpTasks / AuditLogs"]
+    Services --> DB[("Supabase PostgreSQL")]
+    Services --> GCal["Google Calendar API - OAuth, FreeBusy, Events & Meet"]
+    Services --> Email["EmailAdapter - SMTP or Resend"]
+    Services --> Outbox["Outbox, FollowUpTasks & AuditLogs"]
 ```
 
 ---
@@ -120,29 +120,29 @@ flowchart LR
 
 ```mermaid
 flowchart TD
-    A["Inbound Lead / Customer Reply"] --> B["Validate Signature & Idempotency"]
-    B -->|Duplicate| Z1["Return duplicate_ignored"]
-    B -->|New Event| C["Normalize Input & Check Lead Duplicates"]
+    A["Inbound Lead or Customer Reply"] --> B["Validate Signature & Idempotency"]
+    B -->|"Duplicate"| Z1["Return duplicate_ignored"]
+    B -->|"New Event"| C["Normalize Input & Check Lead Duplicates"]
     C --> D{"New Lead or Follow-up Reply?"}
 
-    D -->|New Lead| E["LangGraph Qualification Graph"]
+    D -->|"New Lead"| E["LangGraph Qualification Graph"]
     E --> F["Extract JSON & Pydantic Validate"]
-    F -->|Invalid| G["Bounded Single Repair Attempt"]
-    G -->|Still Invalid / API Error| H["Deterministic Safe Fallback"]
-    F -->|Valid| I["Deterministic Score Engine (70/30 Blend)"]
+    F -->|"Invalid JSON"| G["Bounded Single Repair Attempt"]
+    G -->|"Still Invalid or Error"| H["Deterministic Safe Fallback"]
+    F -->|"Valid"| I["Deterministic Score Engine - 70/30 Blend"]
     H --> I
     I --> J{"Human Review Policy Triggered?"}
-    J -->|Yes| K["Create Approval + Status: Pending Approval"]
-    J -->|No| L["Create FollowUpTask (Hot / Warm / Cold)"]
+    J -->|"Yes"| K["Create Approval & Pending Approval"]
+    J -->|"No"| L["Create FollowUpTask - Hot, Warm, or Cold"]
 
-    D -->|Follow-up Reply| M["LangGraph Scheduling Graph (DB Checkpointer)"]
+    D -->|"Follow-up Reply"| M["LangGraph Scheduling Graph - DB Checkpointer"]
     M --> N{"Scheduling Details Complete?"}
-    N -->|Missing / Ambiguous| O["Save Clarification AI Draft"]
-    N -->|Complete| P["Query Google Calendar FreeBusy + Apply Workspace Rules"]
+    N -->|"Missing or Ambiguous"| O["Save Clarification AI Draft"]
+    N -->|"Complete"| P["Query Google Calendar FreeBusy & Apply Rules"]
     P --> Q["Interrupt: Create appointment_booking Approval"]
-    Q -->|Admin/Manager Approves| R["Recheck FreeBusy & Create Calendar Event + Meet"]
-    R --> S["Generate Confirmation Draft + email_send Approval"]
-    S -->|Admin/Manager Approves| T["Send Email via EmailAdapter + Update Logs"]
+    Q -->|"Admin or Manager Approves"| R["Recheck FreeBusy & Create Calendar Event + Meet"]
+    R --> S["Generate Confirmation Draft & email_send Approval"]
+    S -->|"Admin or Manager Approves"| T["Send Email via EmailAdapter & Update Logs"]
 ```
 
 ---

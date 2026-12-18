@@ -194,25 +194,25 @@ Implemented in [`src/services/api/client.ts`](src/services/api/client.ts) and ty
 ```mermaid
 sequenceDiagram
     actor User
-    participant LoginUI as LoginPage (/login)
-    participant AuthStore as useAuthStore (Zustand + localStorage)
-    participant ApiClient as apiRequest (client.ts)
-    participant Backend as FastAPI (/api/v1/auth)
+    participant LoginUI as LoginPage
+    participant AuthStore as useAuthStore
+    participant ApiClient as apiRequest
+    participant Backend as FastAPI Auth API
 
     User->>LoginUI: Submit email & password
     LoginUI->>Backend: POST /auth/login
-    Backend-->>LoginUI: 200 TokenResponse (access_token, refresh_token, user)
-    LoginUI->>AuthStore: setSession(TokenResponse)
-    LoginUI->>User: Redirect to /dashboard (ProtectedRoute passes)
+    Backend-->>LoginUI: 200 TokenResponse
+    LoginUI->>AuthStore: setSession in Zustand + localStorage
+    LoginUI->>User: Redirect to /dashboard
 
     User->>ApiClient: Protected API call
     ApiClient->>Backend: Request with Bearer access_token
-    alt Access token expired (401)
+    alt Access token expired - 401
         Backend-->>ApiClient: 401 Unauthorized
-        ApiClient->>Backend: POST /auth/refresh (refresh_token)
+        ApiClient->>Backend: POST /auth/refresh
         Backend-->>ApiClient: New rotating TokenResponse
-        ApiClient->>AuthStore: setSession(new tokens)
-        ApiClient->>Backend: Retry original request with new access_token
+        ApiClient->>AuthStore: setSession with refreshed tokens
+        ApiClient->>Backend: Retry original request
     end
     Backend-->>ApiClient: 200 JSON response
 ```
