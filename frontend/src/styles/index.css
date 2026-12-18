@@ -1,0 +1,130 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@layer base {
+  :root {
+    --bg-canvas: #F5F6FA;
+    --surface-primary: #FFFFFF;
+    --surface-glass: rgba(255, 255, 255, 0.68);
+    --surface-glass-strong: rgba(255, 255, 255, 0.84);
+    --surface-subtle: #F0F2F8;
+    --accent-primary: #7167F8;
+    --accent-secondary: #A78BFA;
+    --text-primary: #171923;
+    --text-secondary: #737789;
+    --text-muted: #9398AA;
+    --border-subtle: #E8EAF1;
+    --border-glass: rgba(255, 255, 255, 0.78);
+    --shadow-glass: 0 8px 32px rgba(15, 23, 42, 0.06);
+    --shadow-card: 0 2px 12px rgba(15, 23, 42, 0.04);
+    --success: #16A37A;
+    --warning: #E9A23B;
+    --danger: #E45B65;
+    --info: #5595E8;
+  }
+
+  .dark {
+    --bg-canvas: #0D0F14;
+    --surface-primary: #151821;
+    --surface-glass: rgba(24, 28, 39, 0.72);
+    --surface-glass-strong: rgba(26, 30, 42, 0.88);
+    --surface-subtle: #1D2230;
+    --accent-primary: #8178FA;
+    --accent-secondary: #A78BFA;
+    --text-primary: #F2F4F8;
+    --text-secondary: #9CA3B8;
+    --text-muted: #6E758C;
+    --border-subtle: #252A3A;
+    --border-glass: rgba(255, 255, 255, 0.08);
+    --shadow-glass: 0 10px 36px rgba(0, 0, 0, 0.35);
+    --shadow-card: 0 4px 16px rgba(0, 0, 0, 0.25);
+  }
+
+  html,
+  body {
+    font-family: "Inter", -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
+    background-color: var(--bg-canvas);
+    color: var(--text-primary);
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+}
+
+/* MacBook Tahoe Ambient Background */
+.macos-ambient-bg {
+  background-color: var(--bg-canvas);
+  background-image:
+    radial-gradient(ellipse 65% 50% at 10% -5%, rgba(113, 103, 248, 0.09), transparent 70%),
+    radial-gradient(ellipse 55% 45% at 90% 5%, rgba(167, 139, 250, 0.08), transparent 65%),
+    radial-gradient(ellipse 50% 45% at 50% 100%, rgba(85, 149, 232, 0.06), transparent 70%);
+}
+
+.dark .macos-ambient-bg {
+  background-color: var(--bg-canvas);
+  background-image:
+    radial-gradient(ellipse 65% 50% at 10% -5%, rgba(113, 103, 248, 0.14), transparent 70%),
+    radial-gradient(ellipse 55% 45% at 90% 5%, rgba(167, 139, 250, 0.1), transparent 65%),
+    radial-gradient(ellipse 50% 45% at 50% 100%, rgba(85, 149, 232, 0.08), transparent 70%);
+}
+
+/* Glass Surface Utilities */
+.glass-surface {
+  background: var(--surface-glass);
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+  border: 1px solid var(--border-glass);
+  box-shadow: var(--shadow-glass);
+}
+
+.glass-surface-strong {
+  background: var(--surface-glass-strong);
+  backdrop-filter: blur(28px);
+  -webkit-backdrop-filter: blur(28px);
+  border: 1px solid var(--border-glass);
+  box-shadow: var(--shadow-glass);
+}
+
+.solid-surface {
+  background: var(--surface-primary);
+  border: 1px solid var(--border-subtle);
+  box-shadow: var(--shadow-card);
+}
+
+/* Custom subtle scrollbars */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(115, 119, 137, 0.25);
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(115, 119, 137, 0.45);
+}
+
+/* React Flow subtle dark/light overrides */
+.react-flow__controls {
+  box-shadow: var(--shadow-card) !important;
+  border: 1px solid var(--border-subtle) !important;
+  border-radius: 12px !important;
+  overflow: hidden;
+}
+
+.react-flow__controls-button {
+  background: var(--surface-primary) !important;
+  border-bottom: 1px solid var(--border-subtle) !important;
+  color: var(--text-primary) !important;
+}
+
+.react-flow__controls-button svg {
+  fill: currentColor !important;
+}
